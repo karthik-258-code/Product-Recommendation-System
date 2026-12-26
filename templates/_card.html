@@ -1,0 +1,11 @@
+{% macro card(product, note) %}
+<li>
+  <a class="card" href="{{ url_for('product', code=product.code) }}">
+    <span class="name">{{ product.name }}</span>
+    <span class="price">£{{ '%.2f'|format(product.price) }}</span>
+    <span class="note">{{ note }}</span>
+  </a>
+</li>
+{% endmacro %}
+
+{% macro orders(count) %}{{ '{:,}'.format(count) }} {{ 'order' if count == 1 else 'orders' }}{% endmacro %}
