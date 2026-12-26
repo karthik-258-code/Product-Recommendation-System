@@ -1,0 +1,8 @@
+-r requirements.txt
+# Only for build_data.py, evaluate.py and the tests
+numpy>=2,<3
+openpyxl>=3.1,<4
+pandas>=2.2,<3
+pytest>=8
+scikit-learn>=1.5,<2
+scipy>=1.14,<2

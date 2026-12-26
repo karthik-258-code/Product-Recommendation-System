@@ -1,122 +1,28 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ML Product Recommendation System</title>
-  <style>
-    :root { color-scheme: dark; --bg:#07111f; --panel:#10263b; --panel-2:#172d45; --line:#243a51; --text:#eff7ff; --muted:#b6c6dc; --accent:#4cc9f0; --good:#80ffbf; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: linear-gradient(135deg,#07111f,#081825 45%,#10263b); color: var(--text); min-height: 100vh; }
-    .page { width: min(1200px, 96vw); margin: 0 auto; padding: 24px 0 48px; }
-    .hero { display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch; }
-    .card { background: rgba(16,38,59,0.92); border:1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
-    .hero-main { flex: 1.1 1 420px; padding: 24px; }
-    .hero-side { flex: 0.9 1 280px; padding: 24px; }
-    .eyebrow { text-transform: uppercase; letter-spacing: .35em; font-size: 12px; color: var(--accent); }
-    h1 { font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1.05; margin: 10px 0 12px; }
-    p { color: var(--muted); line-height: 1.5; }
-    .badge-row { display:flex; flex-wrap:wrap; gap: 8px; margin-top: 14px; }
-    .badge { padding: 8px 10px; border-radius: 999px; background: rgba(76,201,240,0.08); color: #d7f6ff; border: 1px solid rgba(76,201,240,0.2); font-size: 13px; }
-    .pill { display:inline-flex; align-items:center; gap:6px; padding: 10px 12px; border-radius: 999px; background: rgba(128,255,191,0.08); border:1px solid rgba(128,255,191,0.18); color: var(--good); font-weight: 700; font-size: 13px; }
-    .form-area { display:flex; flex-direction:column; gap: 12px; }
-    label { font-size: 14px; color: var(--muted); }
-    select, button { width: 100%; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); padding: 12px 14px; font-size: 15px; }
-    button { background: linear-gradient(135deg,#4cc9f0,#5a7dff); color:#06111f; border:none; cursor:pointer; font-weight: 800; transition: transform .15s; }
-    button:hover { transform: translateY(-1px); }
-    .stats { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:10px; margin-top: 14px; }
-    .mini { padding: 12px; border:1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,0.03); }
-    .mini strong { display:block; font-size: 1.35rem; color: #fff; }
-    .mini span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
-    .grid { display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; margin-top: 18px; }
-    .panel { padding: 18px; }
-    .panel h2 { margin: 0 0 10px; font-size: 1.15rem; }
-    .product-list { display:flex; flex-direction:column; gap: 10px; }
-    .product-item { padding: 12px; border:1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,0.02); }
-    .product-row { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
-    .name { font-weight: 700; font-size: 15px; }
-    .meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
-    .price { color: #fff; font-weight: 800; }
-    .tag { display:inline-block; padding: 4px 8px; border-radius: 999px; background: rgba(76,201,240,0.08); border:1px solid rgba(76,201,240,0.18); color:#d9f7ff; font-size: 11px; margin-top:8px; }
-    .recommend-list { display:flex; flex-direction:column; gap: 10px; }
-    .recommend-card { padding: 12px; border:1px solid var(--line); border-radius: 14px; background: linear-gradient(135deg, rgba(76,201,240,0.08), rgba(90,125,255,0.06)); }
-    .score { display:inline-flex; align-items:center; gap:6px; font-size: 12px; text-transform: uppercase; letter-spacing: .15em; color: var(--good); }
-    .muted { color: var(--muted); }
-    .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
-    @media (max-width: 980px){ .grid{grid-template-columns: 1fr;} }
-  </style>
-</head>
-<body>
-  <div class="page">
-    <section class="hero">
-      <article class="card hero-main">
-        <div class="eyebrow">ML-powered recommendation engine</div>
-        <h1>Find the next product people are most likely to love.</h1>
-        <p>This app uses content-based machine learning with TF-IDF and cosine similarity to recommend products that are semantically similar to the one you choose. The catalog is populated from the verified UCI Machine Learning Repository Online Retail dataset.</p>
-        <div class="badge-row">
-          <span class="badge">Python + Flask</span>
-          <span class="badge">scikit-learn</span>
-          <span class="badge">UCI verified dataset</span>
-          <span class="badge">Real-time suggestions</span>
-        </div>
-      </article>
-      <aside class="card hero-side">
-        <div class="eyebrow">Try the demo</div>
-        <form action="/recommend" method="post" class="form-area">
-          <div>
-            <label for="product_id">Choose a product to start with</label>
-            <select id="product_id" name="product_id" required>
-              {% for product in products %}
-                <option value="{{ product.id }}" {% if selected == product.id %}selected{% endif %}>{{ product.name }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <button type="submit">Generate recommendations</button>
-        </form>
-        <div class="stats">
-          <div class="mini"><strong>{{ products|length }}</strong><span>Catalog items</span></div>
-          <div class="mini"><strong>Top 4</strong><span>Suggestions shown</span></div>
-        </div>
-      </aside>
-    </section>
+{% extends "base.html" %}
+{% from "_card.html" import card, orders %}
+{% block content %}
+{% if query %}
+<h1>{{ '{:,}'.format(total) }} {{ 'result' if total == 1 else 'results' }} for “{{ query }}”</h1>
+{% else %}
+<h1>Best sellers</h1>
+<p>Choose a product to see what customers buy with it.</p>
+{% endif %}
 
-    <section class="grid">
-      <article class="card panel">
-        <h2>Current catalog</h2>
-        <div class="product-list">
-          {% for product in products %}
-            <article class="product-item">
-              <div class="product-row">
-                <div>
-                  <div class="name">{{ product.name }}</div>
-                  <div class="meta">{{ product.category }} • {{ product.description }}</div>
-                  <span class="tag">{{ product.tags }}</span>
-                </div>
-                <div class="price">$ {{ product.price }}</div>
-              </div>
-            </article>
-          {% endfor %}
-        </div>
-      </article>
+{% if products %}
+<ul class="grid">
+  {% for product in products %}{{ card(product, 'In ' ~ orders(product.orders)) }}{% endfor %}
+</ul>
+{% elif total %}
+<p>There are no more products.</p>
+{% else %}
+<p>Try fewer or shorter words.</p>
+{% endif %}
 
-      <article class="card panel">
-        <h2>Recommended products</h2>
-        {% if recommendations %}
-          <div class="recommend-list">
-            {% for item in recommendations %}
-              <article class="recommend-card">
-                <div class="score">Match {{ item.similarity_score }}%</div>
-                <div class="name">{{ item.name }}</div>
-                <div class="meta">{{ item.category }} • {{ item.description }}</div>
-                <div class="price" style="margin-top:8px;">$ {{ item.price }}</div>
-              </article>
-            {% endfor %}
-          </div>
-        {% else %}
-          <div class="empty">Select a product and press “Generate recommendations” to see the ML-powered suggestions here.</div>
-        {% endif %}
-      </article>
-    </section>
-  </div>
-</body>
-</html>
+{% if page > 1 or has_next %}
+<nav aria-label="Pages">
+  {% if page > 1 %}<a href="{{ url_for('index', q=query or none, page=page - 1) }}">Previous</a>{% endif %}
+  <span>Page {{ page }}</span>
+  {% if has_next %}<a href="{{ url_for('index', q=query or none, page=page + 1) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

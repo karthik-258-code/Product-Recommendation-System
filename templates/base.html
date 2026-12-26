@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Product recommendations{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="page">
+      <a class="home" href="{{ url_for('index') }}">Product recommendations</a>
+      <form action="{{ url_for('index') }}" role="search">
+        <input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Search products" aria-label="Search products">
+        <button>Search</button>
+      </form>
+    </div>
+  </header>
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="page">
+    Based on orders from the <a href="https://doi.org/10.24432/C5BW33">Online Retail</a> dataset by Daqing Chen,
+    UCI Machine Learning Repository, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+  </footer>
+</body>
+</html>

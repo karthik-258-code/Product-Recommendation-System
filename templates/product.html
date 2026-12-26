@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_card.html" import card, orders %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<h1>{{ product.name }}</h1>
+<p><span class="price">£{{ '%.2f'|format(product.price) }}</span> · In {{ orders(product.orders) }} · Code {{ product.code }}</p>
+
+{% for title, items in [
+  ('Often bought together', product.recommendations|selectattr('orders_together')|list),
+  ('Similar products', product.recommendations|rejectattr('orders_together')|list),
+] if items %}
+<h2>{{ title }}</h2>
+<ul class="grid">
+  {% for item in items %}
+  {{ card(item.product, 'Together in ' ~ orders(item.orders_together) if item.orders_together else 'Similar name') }}
+  {% endfor %}
+</ul>
+{% else %}
+<p>There are no recommendations for this product yet.</p>
+{% endfor %}
+{% endblock %}
